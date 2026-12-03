@@ -6,6 +6,8 @@ Type up to two lines of text and it lays them out on a 5×7 or 7×9 dot grid, pr
 
 **Use it online:** https://makersasylumindia.github.io/dot-matrix-keychain/
 
+**New here?** Press **How to use** in the tool's header, or open the guide directly: https://makersasylumindia.github.io/dot-matrix-keychain/#help
+
 ![The keychain under the 3D preview's spotlight](docs/images/3d-spotlight.png)
 
 ## How the keychain is built

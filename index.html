@@ -65,6 +65,33 @@ h1 { font: 400 24px/1.1 var(--font-display); margin: 0; letter-spacing: .01em; t
 .tagline { font: 400 13px/1 var(--font-display); letter-spacing: .14em; color: #231f20; background: #fcbf15; padding: 7px 10px; border-radius: 999px; white-space: nowrap; }
 .hazard { height: 8px; background: repeating-linear-gradient(-45deg, #fcbf15 0 10px, #231f20 10px 20px); }
 footer { margin-top: 8px; border-top: 1px solid var(--line); padding: 16px 20px 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; }
+
+/* Help guide: slide-over panel */
+.help-open { font: 600 14px var(--font-body); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 2px solid #231f20; background: #ffffff; color: #231f20; white-space: nowrap; }
+.help-open:hover { background: #231f20; color: #fcbf15; }
+#helpPanel { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: 1fr min(620px, 100%); }
+#helpPanel[hidden] { display: none; }
+.help-scrim { background: rgba(20, 17, 18, .5); }
+.help-body { background: var(--panel); color: var(--ink); overflow-y: auto; padding: 0 24px 48px; border-left: 6px solid var(--accent); box-shadow: -12px 0 40px rgba(0,0,0,.25); outline: none; }
+.help-top { position: sticky; top: 0; background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 12px; border-bottom: 1px solid var(--line); z-index: 1; }
+.help-top h2 { font-size: 18px; text-transform: none; letter-spacing: .01em; }
+.help-toc { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 0 4px; }
+.help-toc button { font: 13px var(--font-body); border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.help-toc button:hover { border-color: var(--ink); }
+.help-body section { padding-top: 18px; max-width: 66ch; }
+.help-body h3 { font: 400 17px var(--font-display); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.help-body h3::before { content: ""; width: 9px; height: 9px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.help-body p, .help-body li { font-size: 14px; line-height: 1.55; }
+.help-body ul, .help-body ol { padding-left: 20px; margin: 6px 0 10px; display: grid; gap: 4px; }
+.help-body table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 6px 0 10px; }
+.help-body th, .help-body td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--line); }
+.help-body th { white-space: nowrap; font-family: var(--font-mono); font-weight: 500; font-size: 13px; }
+.help-body pre { font: 13px/1.5 var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+.help-body a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tip { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); border-radius: 8px; padding: 8px 12px; }
+.chip { font-size: 12px; border-radius: 999px; padding: 1px 8px; }
+.chip.ok { background: var(--ok-bg); color: var(--ok-ink); } .chip.warn { background: var(--warn-bg); color: var(--warn-ink); } .chip.bad { background: var(--bad-bg); color: var(--bad-ink); }
+@media (max-width: 640px) { #helpPanel { grid-template-columns: 0 1fr; } .help-body { padding: 0 16px 40px; border-left: 0; } }
 footer .mark { font: 400 13px var(--font-display); letter-spacing: .14em; color: var(--ink); }
 footer .mark b { font-weight: 400; color: var(--accent-text); }
 footer a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -163,6 +190,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       <h1>Dot Matrix Laser Plate</h1>
       <p>Type a name. Get three plates to cut. Bolt them together and hang it on your keys.</p>
     </div>
+    <button type="button" class="help-open" id="helpOpen" aria-haspopup="dialog" aria-controls="helpPanel">How to use</button>
     <span class="tagline">MAKE. BREAK. CREATE.</span>
   </div>
   <div class="hazard" aria-hidden="true"></div>
@@ -343,6 +371,149 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
   <span>© 2026 Maker's Asylum. All rights reserved. Maker's Asylum and the Maker's Asylum logo are trademarks of Maker's Asylum.</span>
   <span class="mark">MAKE<b>.</b> BREAK<b>.</b> CREATE<b>.</b> · <a href="https://makersasylum.com">makersasylum.com</a></span>
 </footer>
+<div id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="help-scrim" data-close="1"></div>
+  <div class="help-body" tabindex="-1">
+    <div class="help-top">
+      <h2 id="helpTitle">How to use this tool</h2>
+      <button type="button" class="ghost" id="helpClose">Close</button>
+    </div>
+    <nav class="help-toc" aria-label="Guide sections">
+      <button type="button" data-go="h-quick">Quick start</button>
+      <button type="button" data-go="h-build">The keychain</button>
+      <button type="button" data-go="h-texthelp">Text</button>
+      <button type="button" data-go="h-dotshelp">Dots</button>
+      <button type="button" data-go="h-plateshelp">Plates and holes</button>
+      <button type="button" data-go="h-previews">Previews</button>
+      <button type="button" data-go="h-export">Export</button>
+      <button type="button" data-go="h-cut">Cut and assemble</button>
+      <button type="button" data-go="h-fonted">Font editor</button>
+      <button type="button" data-go="h-offline">Run it offline</button>
+      <button type="button" data-go="h-trouble">Troubleshooting</button>
+    </nav>
+
+    <section id="h-quick">
+      <h3>Quick start</h3>
+      <ol>
+        <li>Pick a <b>font</b>: <b>5×7 caps</b> (up to 10 characters, prints in capitals) or <b>7×9</b> (up to 8 characters, with lowercase).</li>
+        <li>Choose <b>single</b> or <b>double line</b> and type your text.</li>
+        <li>Check the <b>Preview</b> and the <b>3D preview</b>. Fix anything shown in a yellow or red note.</li>
+        <li>Press <b>Download all (zip)</b>. You get one DXF and one SVG per plate.</li>
+        <li>Cut the three plates, flip the top one, stack them and screw them together.</li>
+      </ol>
+      <p class="tip">The default 1.41 mm pitch comes from a keychain we've already cut: 5×7 caps with square dots, 19.5 mm tall for one line.</p>
+    </section>
+
+    <section id="h-build">
+      <h3>The keychain</h3>
+      <p>Three 3 mm acrylic plates, held together by two screws:</p>
+      <table>
+        <tr><th>Top</th><td>Clear acrylic. Maker's Asylum symbol engraved on its lower face.</td></tr>
+        <tr><th>Middle</th><td>Opaque acrylic (black works well). Dots that form the letters are cut through; the rest of each character's grid is engraved.</td></tr>
+        <tr><th>Bottom</th><td>Translucent fluorescent acrylic. Light through the cut dots picks up its colour, so the letters glow. MAKE|BREAK|CREATE and makersasylum.com are engraved on the back.</td></tr>
+      </table>
+      <p>Hardware: 2 × M3 × 12 socket screws with nuts (or 2 × M3 Chicago screws, 9 mm barrel) and a 25 mm split ring.</p>
+    </section>
+
+    <section id="h-texthelp">
+      <h3>Text</h3>
+      <ul>
+        <li><b>Font</b>: 5×7 caps or 7×9. Switching trims the text to the new character limit.</li>
+        <li><b>Lines</b>: one or two. Each line has its own box with a character counter.</li>
+        <li><b>Alignment</b>: left, centre or right for the shorter line.</li>
+        <li><b>Letter gap</b>: empty dot columns between characters (default 1).</li>
+        <li><b>Line gap</b>: empty dot rows between the two lines (default 2).</li>
+      </ul>
+      <p>Characters the font doesn't have show as <b>?</b> with a note. Curly quotes and dashes are swapped for plain ones automatically.</p>
+    </section>
+
+    <section id="h-dotshelp">
+      <h3>Dots</h3>
+      <ul>
+        <li><b>Dot shape</b>: round or square.</li>
+        <li><b>Pitch</b>: centre-to-centre distance between dots. This sets the size of everything.</li>
+        <li><b>Dot size</b>: dot diameter as a % of the pitch. Lower it if the acrylic between dots is too thin.</li>
+        <li><b>Top/bottom margin</b>: space above and below the text (default 5 mm). The back text sits in these margins.</li>
+        <li><b>Hole clearance</b>: minimum gap between the dot grid and the corner holes.</li>
+        <li><b>Kerf compensation</b>: shrinks cut holes and grows the outline by half your laser's kerf, so parts come out true to size. Engraving isn't affected.</li>
+      </ul>
+      <p class="tip">Height = character rows × pitch + 2 × margin. Width = hole margin + text + logo zone + hole margin, so it grows with your longest line.</p>
+    </section>
+
+    <section id="h-plateshelp">
+      <h3>Plates and holes</h3>
+      <ul>
+        <li>Every plate gets four corner holes. Screws go through <b>top-right</b> and <b>bottom-left</b> (3.2 mm by default).</li>
+        <li><b>Keyring corner</b>: top-left or bottom-right. Both holes are cut; this just picks where the 3D ring goes.</li>
+        <li><b>Logo zone</b>: extra space after the last character for the engraved symbol (default 16 mm). Set 0 to leave it out.</li>
+        <li><b>Hole inset</b>, <b>corner radius</b> and <b>layer thickness</b> change the plates and the 3D view.</li>
+        <li><b>Colours</b> only change the previews, not the files.</li>
+      </ul>
+    </section>
+
+    <section id="h-previews">
+      <h3>Previews</h3>
+      <ul>
+        <li>The four tiles show plate size, cut dots, engraved dots and dot / pitch.</li>
+        <li><b>Assembled, Top, Middle, Bottom</b> switch the 2D view. Everything is shown as seen from the front.</li>
+        <li>Notes under the preview: <span class="chip ok">green</span> ready, <span class="chip warn">yellow</span> worth checking, <span class="chip bad">red</span> something overlaps.</li>
+        <li><b>3D preview</b>: drag to orbit, scroll or pinch to zoom. <b>Explode layers</b> pulls the plates apart. <b>Hardware</b> switches between socket screws and Chicago screws.</li>
+        <li><b>Spotlight</b> lights the keychain from above and casts its shadow on a floor 30–60 mm below; the letters show up on the floor in the bottom plate's colour.</li>
+      </ul>
+    </section>
+
+    <section id="h-export">
+      <h3>Export</h3>
+      <p><b>Download all (zip)</b> gives you, in millimetres:</p>
+      <ul>
+        <li><code>1-top-clear</code>, <code>2-middle-matrix</code>, <code>3-bottom-colour</code> as DXF and SVG</li>
+        <li><code>all-plates</code>: the three plates stacked 5 mm apart, for a quick look</li>
+      </ul>
+      <table>
+        <tr><th>ENGRAVE</th><td>Yellow. Closed shapes: set this layer to Fill / raster engrave.</td></tr>
+        <tr><th>CUT_DOTS</th><td>Red. Letter dots, cut through (middle plate).</td></tr>
+        <tr><th>HOLES</th><td>Green. Corner holes, cut.</td></tr>
+        <tr><th>OUTLINE</th><td>Blue. Plate outline, cut last.</td></tr>
+      </table>
+      <p>In LightBurn, layers come in by colour. Run them in the order above so the plate doesn't drop out before the holes are done. <b>Copy DXF text</b> copies one plate (or all) as text if downloads don't work where you're viewing the tool.</p>
+    </section>
+
+    <section id="h-cut">
+      <h3>Cut and assemble</h3>
+      <ol>
+        <li><b>Test first</b>: cut one or two letters of the middle plate in your acrylic.</li>
+        <li><b>Middle plate</b> (opaque): engrave, then cut dots, holes and outline.</li>
+        <li><b>Top plate</b> (clear): the file is already mirrored. Engrave and cut it, then <b>flip it left to right</b> so the logo is on the lower face.</li>
+        <li><b>Bottom plate</b> (fluorescent): don't flip it. The mirrored text faces up, towards the middle plate, and reads correctly from the back.</li>
+        <li>Stack top, middle, bottom. Fit the screws through top-right and bottom-left, tighten the nuts, add the split ring.</li>
+      </ol>
+    </section>
+
+    <section id="h-fonted">
+      <h3>Font editor</h3>
+      <p>Pick a character below the grid, then click dots to turn them on or off. The preview updates straight away. Edits are saved in your browser, separately for each font. <b>Reset this character</b> or <b>Reset all edits</b> undoes them, and <b>Copy font as JSON</b> copies the whole font so you can keep or share it.</p>
+    </section>
+
+    <section id="h-offline">
+      <h3>Run it offline (Linux)</h3>
+      <pre>git clone https://github.com/MakersAsylumIndia/dot-matrix-keychain.git
+cd dot-matrix-keychain
+./install_launcher.sh</pre>
+      <p>This adds a <b>Dot Matrix Keychain</b> launcher to your app menu and Desktop. It starts a small local server and opens the tool; the server and its terminal window close by themselves when you close the tab. Source and sample files: <a href="https://github.com/MakersAsylumIndia/dot-matrix-keychain">github.com/MakersAsylumIndia/dot-matrix-keychain</a>.</p>
+    </section>
+
+    <section id="h-trouble">
+      <h3>Troubleshooting</h3>
+      <ul>
+        <li><b>Thin bridges warning</b>: at 75% dot size only about 0.35 mm of acrylic is left between dots. If it melts or breaks, set dot size to 60–65%; the plate size stays the same.</li>
+        <li><b>Hole overlaps the dots</b> (red note): increase hole clearance or reduce the inset or hole size.</li>
+        <li><b>Back text missing</b>: the top/bottom margin is too small for it. Keep it at 2.5 mm or more.</li>
+        <li><b>No 3D preview</b>: your browser needs WebGL. The 2D preview and exports still work.</li>
+        <li><b>Download didn't start</b>: use Copy DXF text and save it as a <code>.dxf</code> file.</li>
+      </ul>
+    </section>
+  </div>
+</div>
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
@@ -1261,6 +1432,36 @@ $("floorDrop").addEventListener("input", () => { $("floorVal").textContent = $("
 T3 = init3D();
 
 buildGrid(); buildCharmap(); render();
+
+/* ---------- help guide (opens from the header button or the #help link) ---------- */
+(function () {
+  const panel = $("helpPanel"), body = panel.querySelector(".help-body");
+  let lastFocus = null;
+  function open(fromHash) {
+    if (!panel.hidden) return;
+    lastFocus = document.activeElement;
+    panel.hidden = false; document.body.style.overflow = "hidden";
+    $("helpClose").focus();
+    if (!fromHash && location.hash !== "#help") { try { history.replaceState(null, "", "#help"); } catch (e) {} }
+  }
+  function close() {
+    if (panel.hidden) return;
+    panel.hidden = true; document.body.style.overflow = "";
+    if (location.hash === "#help") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $("helpOpen").addEventListener("click", () => open(false));
+  $("helpClose").addEventListener("click", close);
+  panel.addEventListener("click", e => {
+    if (e.target.dataset.close) close();
+    const go = e.target.closest("[data-go]");
+    if (go) { const t = $(go.dataset.go); if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) close(); });
+  const sync = () => { if (location.hash === "#help") open(true); else close(); };
+  addEventListener("hashchange", sync);
+  sync();
+})();
 /* Local desktop launcher: tell the local server this tab is open, so it can shut down (and close its terminal) when the tab closes. */
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
   const cid = Math.random().toString(36).slice(2);
