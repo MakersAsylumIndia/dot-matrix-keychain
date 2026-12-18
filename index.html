@@ -110,6 +110,13 @@ h2 .thumb { margin-left: auto; height: 46px; max-width: 46%; padding: 3px 5px; b
 h2 .thumb:hover, h2 .thumb:focus-visible { border-color: var(--accent); }
 h2 .thumb:empty { display: none; }
 h2 .thumb svg { width: auto !important; height: 100% !important; max-width: 100%; max-height: 100% !important; display: block; }
+h2 .fold { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; font: inherit; color: inherit; border-radius: 6px; }
+h2 .fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h2 .fold .arrow { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); font-size: 14px; transition: transform .15s; }
+h2 .fold:hover .arrow { border-color: var(--accent); }
+h2 .fold[aria-expanded="true"] .arrow { transform: rotate(90deg); }
+.fold-body { display: grid; gap: 12px; }
+.fold-body[hidden] { display: none; }
 h2 .opt { font: 13px var(--font-body); color: var(--muted); }
 .help-top h2::before { content: ""; width: 10px; height: 10px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 label { display: block; font-size: 13px; color: var(--muted); }
@@ -262,6 +269,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
         <label for="vmargin">Top/bottom margin <span class="unit">mm</span><input id="vmargin" type="number" min="1" step="0.5" value="5"></label>
         <label for="border">Hole clearance <span class="unit">mm</span><input id="border" type="number" min="0" step="0.5" value="3"></label>
       </div>
+      <div class="notes" id="dotNotes" aria-live="polite"></div>
       <p class="hint">Plate height = character rows × pitch + 2 × margin. Width grows with the longest line, plus the logo zone on the right. Dots used by a letter are cut through; the rest of each grid, spaces included, is raster engraved.</p>
       <label class="check" for="kerfOn"><input id="kerfOn" type="checkbox"> Kerf compensation (cuts only)</label>
       <fieldset id="kerfSet" disabled>
@@ -361,7 +369,8 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     </section>
 
     <section class="card wide" aria-labelledby="h-font">
-      <h2 id="h-font">✏️ Font editor <span class="opt">optional: change how any letter looks</span></h2>
+      <h2 id="h-font"><button type="button" class="fold" id="fontToggle" aria-expanded="false" aria-controls="fontBody"><span class="arrow" aria-hidden="true">▸</span>✏️ Font editor</button> <span class="opt">optional: change how any letter looks</span></h2>
+      <div id="fontBody" class="fold-body" hidden>
       <div class="editor">
         <div class="grid79" id="grid" aria-label="7 by 9 dot grid for the selected character"></div>
         <div class="editor-side">
@@ -375,6 +384,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
         </div>
       </div>
       <div class="charmap" id="charmap" aria-label="All characters"></div>
+      </div>
     </section>
 </main>
 <footer>
@@ -502,7 +512,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
 
     <section id="h-fonted">
       <h3>Font editor</h3>
-      <p>Pick a character below the grid, then click dots to turn them on or off. The preview updates straight away. Edits are saved in your browser, separately for each font. <b>Reset this character</b> or <b>Reset all edits</b> undoes them, and <b>Copy font as JSON</b> copies the whole font so you can keep or share it.</p>
+      <p>It starts folded away at the bottom of the page: press the arrow next to <b>Font editor</b> to open or close it. Pick a character below the grid, then click dots to turn them on or off. The preview updates straight away. Edits are saved in your browser, separately for each font. <b>Reset this character</b> or <b>Reset all edits</b> undoes them, and <b>Copy font as JSON</b> copies the whole font so you can keep or share it.</p>
     </section>
 
     <section id="h-offline">
@@ -822,17 +832,17 @@ function geometry(o) {
     const w = (bx.x1 - bx.x0) * sc, ox = PW / 2 - w / 2 - bx.x0 * sc, oy = cy - ((bx.y0 + bx.y1) / 2) * sc;
     placePolys(t.polys, sc, sc, ox, oy).forEach(pl => backText.push(pl.map(([x, y]) => [PW - x, y])));
   });
-  if (o.vmargin < 2.5) notes.push(["warn", "The top/bottom margin is too small for the MAKE|BREAK|CREATE and makersasylum.com text, so it is left out or very small."]);
+  if (o.vmargin < 2.5) notes.push(["warn", "The top/bottom margin is too small for the MAKE|BREAK|CREATE and makersasylum.com text, so it is left out or very small.", "dots"]);
 
   // checks
   const all = cut.concat(eng);
   if (holes.some(h => all.some(p => Math.hypot(p.x - h.x, p.y - h.y) < h.d / 2 + dot / 2 + 0.8)))
-    notes.push(["bad", "A corner hole overlaps or nearly touches the dot grid. Increase the hole clearance or change the inset."]);
+    notes.push(["bad", "A corner hole overlaps or nearly touches the dot grid. Increase the hole clearance or change the inset.", "dots"]);
   if (PH - 2 * i < Math.max(o.mountD, o.ringD) + 1) notes.push(["bad", "The top and bottom corner holes are less than 1 mm apart. Reduce the inset or hole sizes."]);
   if (i < Math.max(o.mountD, o.ringD) / 2 + 1) notes.push(["warn", "Corner holes are less than 1 mm from the plate edge."]);
   const gap = pitch - dot;
-  if (gap < 0.5) notes.push(["warn", `Only ${gap.toFixed(2)} mm between dots. Engraved and cut dots may run together; lower the dot size %.`]);
-  if (dot - 2 * k < 0.6) notes.push(["warn", `Cut dots are ${(dot - 2 * k).toFixed(2)} mm, which is very small for a clean cut.`]);
+  if (gap < 0.5) notes.push(["warn", `Only ${gap.toFixed(2)} mm between dots. Engraved and cut dots may run together; lower the dot size %.`, "dots"]);
+  if (dot - 2 * k < 0.6) notes.push(["warn", `Cut dots are ${(dot - 2 * k).toFixed(2)} mm, which is very small for a clean cut.`, "dots"]);
 
   const r = Math.min(o.radius, PW / 2, PH / 2);
   const outline = outlinePts(PW, PH, r, k);
@@ -1040,6 +1050,8 @@ function render() {
     $("sEng").textContent = g.eng.length;
     $("sPitch").textContent = `${g.dot.toFixed(2)} / ${g.pitch.toFixed(2)}`;
   }
+  const pill = ([k, t]) => `<div class="pill ${k}">${t.replace(/[<&]/g, c => c === "<" ? "&lt;" : "&amp;")}</div>`;
+  $("dotNotes").innerHTML = g.notes.filter(n => n[2] === "dots").map(pill).join("");
   $("notes").innerHTML = g.notes.map(([k, t]) => `<div class="pill ${k}">${t.replace(/[<&]/g, c => c === "<" ? "&lt;" : "&amp;")}</div>`).join("");
   ["dlZip", "copyDxf"].forEach(id => $(id).disabled = !current);
   schedule3D();
@@ -1116,6 +1128,10 @@ document.querySelectorAll("h2 .thumb").forEach(t => t.addEventListener("click", 
   if (b && b.getAttribute("aria-pressed") !== "true") b.click();
   $("h-prev").closest("section").scrollIntoView({ behavior: "smooth", block: "start" });
 }));
+$("fontToggle").addEventListener("click", () => {
+  const b = $("fontToggle"), open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", open); $("fontBody").hidden = !open;
+});
 $("dlZip").addEventListener("click", () => {
   if (!current) return;
   const n = baseName(), files = [];
