@@ -96,12 +96,18 @@ footer .mark { font: 400 13px var(--font-display); letter-spacing: .14em; color:
 footer .mark b { font-weight: 400; color: var(--accent-text); }
 footer a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 @media (max-width: 820px) { .brand-bar { padding: 12px 16px; } .brand-bar img { height: 42px; } .brand-titles { border-left: 0; padding-left: 0; } footer { padding: 16px; } }
-main { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 16px; padding: 0 20px 24px; align-items: start; }
-@media (max-width: 820px) { main { grid-template-columns: 1fr; padding: 0 16px 20px; } }
+/* Numbered steps in reading order, two columns (like the Drawing Plotter): 1 text | 2 preview, 3 dots | 4 plates,
+   5 3D | 6 download; the font editor spans the full width below. One column on phones. */
+main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 20px 24px; align-items: start;
+       max-width: 1320px; margin: 0 auto; }
+section.card.wide { grid-column: 1 / -1; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 0 16px 20px; } }
 section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
-.col { display: grid; gap: 16px; min-width: 0; }
-h2 { font: 400 14px/1 var(--font-display); text-transform: uppercase; letter-spacing: .12em; color: var(--ink); margin: 0; display: flex; align-items: center; gap: 8px; }
-h2::before { content: ""; width: 10px; height: 10px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+h2 { font: 400 19px/1.2 var(--font-display); color: var(--ink); margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+h2 .n { background: var(--brand-yellow); color: var(--brand-black); border-radius: 50%; width: 30px; height: 30px; flex: none;
+        display: inline-grid; place-items: center; font: 400 16px/1 var(--font-display); }
+h2 .opt { font: 13px var(--font-body); color: var(--muted); }
+.help-top h2::before { content: ""; width: 10px; height: 10px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 label { display: block; font-size: 13px; color: var(--muted); }
 label > input, label > textarea, label > select { display: block; margin-top: 4px; }
 label > .unit { margin-left: 4px; }
@@ -196,9 +202,8 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
   <div class="hazard" aria-hidden="true"></div>
 </header>
 <main>
-  <div class="col">
     <section class="card" aria-labelledby="h-text">
-      <h2 id="h-text">Text</h2>
+      <h2 id="h-text"><span class="n">1</span>Your text</h2>
       <div>
         <div class="seglabel" id="font-label">Font</div>
         <div class="seg" role="group" aria-labelledby="font-label" id="font">
@@ -236,8 +241,27 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       </div>
     </section>
 
+    <section class="card" aria-labelledby="h-prev">
+      <h2 id="h-prev"><span class="n">2</span>Preview</h2>
+      <div class="stats">
+        <div class="stat"><b id="sSize">–</b><small>Plate size (mm)</small></div>
+        <div class="stat"><b id="sCut">–</b><small>Dots cut</small></div>
+        <div class="stat"><b id="sEng">–</b><small>Dots engraved</small></div>
+        <div class="stat"><b id="sPitch">–</b><small>Dot / pitch (mm)</small></div>
+      </div>
+      <div class="seg" role="group" aria-label="Which plate to preview" id="view">
+        <button type="button" data-v="stack" aria-pressed="true">Assembled</button>
+        <button type="button" data-v="top" aria-pressed="false">Top</button>
+        <button type="button" data-v="middle" aria-pressed="false">Middle</button>
+        <button type="button" data-v="bottom" aria-pressed="false">Bottom</button>
+      </div>
+      <div class="preview" id="preview" aria-label="Plate preview"></div>
+      <div class="legend" id="legend"></div>
+      <div class="notes" id="notes" aria-live="polite"></div>
+    </section>
+
     <section class="card" aria-labelledby="h-dots">
-      <h2 id="h-dots">Dots</h2>
+      <h2 id="h-dots"><span class="n">3</span>Dots</h2>
       <div>
         <div class="seglabel" id="shape-label">Dot shape</div>
         <div class="seg" role="group" aria-labelledby="shape-label" id="shape">
@@ -261,7 +285,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     </section>
 
     <section class="card" aria-labelledby="h-plate">
-      <h2 id="h-plate">Plates and holes</h2>
+      <h2 id="h-plate"><span class="n">4</span>Plates and holes</h2>
       <div>
         <div class="seglabel" id="ring-label">Keyring corner</div>
         <div class="seg" role="group" aria-labelledby="ring-label" id="ringCorner">
@@ -288,26 +312,30 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       </div>
       <p class="hint">Colours are for the preview only.</p>
     </section>
-  </div>
 
-  <div class="col">
-    <section class="card" aria-labelledby="h-prev">
-      <h2 id="h-prev">Preview</h2>
-      <div class="stats">
-        <div class="stat"><b id="sSize">–</b><small>Plate size (mm)</small></div>
-        <div class="stat"><b id="sCut">–</b><small>Dots cut</small></div>
-        <div class="stat"><b id="sEng">–</b><small>Dots engraved</small></div>
-        <div class="stat"><b id="sPitch">–</b><small>Dot / pitch (mm)</small></div>
+    <section class="card" aria-labelledby="h-3d">
+      <h2 id="h-3d"><span class="n">5</span>Check it in 3D</h2>
+      <div class="view3d" id="view3d"><div class="msg hint">Loading 3D preview…</div></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="spin" aria-pressed="true">Pause rotation</button>
+        <button type="button" class="ghost" id="explode" aria-pressed="false">Explode layers</button>
+        <button type="button" class="ghost" id="spot" aria-pressed="true">Spotlight off</button>
+        <label for="floorDrop" class="inline" id="floorWrap">Floor below
+          <input id="floorDrop" type="range" min="30" max="60" step="5" value="45">
+          <span class="unit" id="floorVal">45 mm</span>
+        </label>
+        <label for="hardware" class="inline">Hardware
+          <select id="hardware">
+            <option value="screw">M3 socket screw + nut</option>
+            <option value="chicago">M3 Chicago screw</option>
+          </select>
+        </label>
       </div>
-      <div class="seg" role="group" aria-label="Which plate to preview" id="view">
-        <button type="button" data-v="stack" aria-pressed="true">Assembled</button>
-        <button type="button" data-v="top" aria-pressed="false">Top</button>
-        <button type="button" data-v="middle" aria-pressed="false">Middle</button>
-        <button type="button" data-v="bottom" aria-pressed="false">Bottom</button>
-      </div>
-      <div class="preview" id="preview" aria-label="Plate preview"></div>
-      <div class="legend" id="legend"></div>
-      <div class="notes" id="notes" aria-live="polite"></div>
+      <p class="hint" id="hwHint"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-dl">
+      <h2 id="h-dl"><span class="n">6</span>Download and cut</h2>
       <div class="actions">
         <button type="button" class="primary" id="dlZip">Download all (zip)</button>
         <select id="copyWhich" aria-label="Which DXF to copy">
@@ -328,29 +356,8 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       <p class="hint">The zip has one DXF and SVG per plate, plus <code>all-plates</code> with the three stacked top, middle, bottom, 5 mm apart. The preview shows the keychain from the front. The top plate file is mirrored: engrave it, then flip it left to right so the logo sits on its lower face. The bottom plate is not flipped; its text is engraved mirrored on the face that touches the middle plate and reads correctly from the back.</p>
     </section>
 
-    <section class="card" aria-labelledby="h-3d">
-      <h2 id="h-3d">3D preview</h2>
-      <div class="view3d" id="view3d"><div class="msg hint">Loading 3D preview…</div></div>
-      <div class="actions">
-        <button type="button" class="ghost" id="spin" aria-pressed="true">Pause rotation</button>
-        <button type="button" class="ghost" id="explode" aria-pressed="false">Explode layers</button>
-        <button type="button" class="ghost" id="spot" aria-pressed="true">Spotlight off</button>
-        <label for="floorDrop" class="inline" id="floorWrap">Floor below
-          <input id="floorDrop" type="range" min="30" max="60" step="5" value="45">
-          <span class="unit" id="floorVal">45 mm</span>
-        </label>
-        <label for="hardware" class="inline">Hardware
-          <select id="hardware">
-            <option value="screw">M3 socket screw + nut</option>
-            <option value="chicago">M3 Chicago screw</option>
-          </select>
-        </label>
-      </div>
-      <p class="hint" id="hwHint"></p>
-    </section>
-
-    <section class="card" aria-labelledby="h-font">
-      <h2 id="h-font">Font editor</h2>
+    <section class="card wide" aria-labelledby="h-font">
+      <h2 id="h-font">✏️ Font editor <span class="opt">optional: change how any letter looks</span></h2>
       <div class="editor">
         <div class="grid79" id="grid" aria-label="7 by 9 dot grid for the selected character"></div>
         <div class="editor-side">
@@ -365,7 +372,6 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       </div>
       <div class="charmap" id="charmap" aria-label="All characters"></div>
     </section>
-  </div>
 </main>
 <footer>
   <span>© 2026 Maker's Asylum. All rights reserved. Maker's Asylum and the Maker's Asylum logo are trademarks of Maker's Asylum.</span>
@@ -381,11 +387,11 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     <nav class="help-toc" aria-label="Guide sections">
       <button type="button" data-go="h-quick">Quick start</button>
       <button type="button" data-go="h-build">The keychain</button>
-      <button type="button" data-go="h-texthelp">Text</button>
-      <button type="button" data-go="h-dotshelp">Dots</button>
-      <button type="button" data-go="h-plateshelp">Plates and holes</button>
-      <button type="button" data-go="h-previews">Previews</button>
-      <button type="button" data-go="h-export">Export</button>
+      <button type="button" data-go="h-texthelp">1 Your text</button>
+      <button type="button" data-go="h-previews">2 · 5 Previews</button>
+      <button type="button" data-go="h-dotshelp">3 Dots</button>
+      <button type="button" data-go="h-plateshelp">4 Plates and holes</button>
+      <button type="button" data-go="h-export">6 Download</button>
       <button type="button" data-go="h-cut">Cut and assemble</button>
       <button type="button" data-go="h-fonted">Font editor</button>
       <button type="button" data-go="h-offline">Run it offline</button>
@@ -395,10 +401,10 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     <section id="h-quick">
       <h3>Quick start</h3>
       <ol>
-        <li>Pick a <b>font</b>: <b>5×7 caps</b> (up to 10 characters, prints in capitals) or <b>7×9</b> (up to 8 characters, with lowercase).</li>
-        <li>Choose <b>single</b> or <b>double line</b> and type your text.</li>
-        <li>Check the <b>Preview</b> and the <b>3D preview</b>. Fix anything shown in a yellow or red note.</li>
-        <li>Press <b>Download all (zip)</b>. You get one DXF and one SVG per plate.</li>
+        <li><b>1 Your text</b>: pick a font, <b>5×7 caps</b> (up to 10 characters, prints in capitals) or <b>7×9</b> (up to 8 characters, with lowercase), choose <b>single</b> or <b>double line</b> and type your text.</li>
+        <li><b>2 Preview</b>: check the plates. Fix anything shown in a yellow or red note.</li>
+        <li><b>3 Dots</b> and <b>4 Plates and holes</b>: change sizes only if you need to; the defaults are tested.</li>
+        <li><b>5 Check it in 3D</b>, then <b>6 Download and cut</b>: press <b>Download all (zip)</b>. You get one DXF and one SVG per plate.</li>
         <li>Cut the three plates, flip the top one, stack them and screw them together.</li>
       </ol>
       <p class="tip">The default 1.41 mm pitch comes from a keychain we've already cut: 5×7 caps with square dots, 19.5 mm tall for one line.</p>
@@ -416,7 +422,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     </section>
 
     <section id="h-texthelp">
-      <h3>Text</h3>
+      <h3>1 · Your text</h3>
       <ul>
         <li><b>Font</b>: 5×7 caps or 7×9. Switching trims the text to the new character limit.</li>
         <li><b>Lines</b>: one or two. Each line has its own box with a character counter.</li>
@@ -427,8 +433,19 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       <p>Characters the font doesn't have show as <b>?</b> with a note. Curly quotes and dashes are swapped for plain ones automatically.</p>
     </section>
 
+    <section id="h-previews">
+      <h3>2 and 5 · Previews</h3>
+      <ul>
+        <li>The four tiles show plate size, cut dots, engraved dots and dot / pitch.</li>
+        <li><b>Assembled, Top, Middle, Bottom</b> switch the 2D view. Everything is shown as seen from the front.</li>
+        <li>Notes under the preview: <span class="chip ok">green</span> ready, <span class="chip warn">yellow</span> worth checking, <span class="chip bad">red</span> something overlaps.</li>
+        <li><b>3D preview</b>: drag to orbit, scroll or pinch to zoom. <b>Explode layers</b> pulls the plates apart. <b>Hardware</b> switches between socket screws and Chicago screws.</li>
+        <li><b>Spotlight</b> lights the keychain from above and casts its shadow on a floor 30–60 mm below; the letters show up on the floor in the bottom plate's colour.</li>
+      </ul>
+    </section>
+
     <section id="h-dotshelp">
-      <h3>Dots</h3>
+      <h3>3 · Dots</h3>
       <ul>
         <li><b>Dot shape</b>: round or square.</li>
         <li><b>Pitch</b>: centre-to-centre distance between dots. This sets the size of everything.</li>
@@ -441,7 +458,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     </section>
 
     <section id="h-plateshelp">
-      <h3>Plates and holes</h3>
+      <h3>4 · Plates and holes</h3>
       <ul>
         <li>Every plate gets four corner holes. Screws go through <b>top-right</b> and <b>bottom-left</b> (3.2 mm by default).</li>
         <li><b>Keyring corner</b>: top-left or bottom-right. Both holes are cut; this just picks where the 3D ring goes.</li>
@@ -451,19 +468,8 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       </ul>
     </section>
 
-    <section id="h-previews">
-      <h3>Previews</h3>
-      <ul>
-        <li>The four tiles show plate size, cut dots, engraved dots and dot / pitch.</li>
-        <li><b>Assembled, Top, Middle, Bottom</b> switch the 2D view. Everything is shown as seen from the front.</li>
-        <li>Notes under the preview: <span class="chip ok">green</span> ready, <span class="chip warn">yellow</span> worth checking, <span class="chip bad">red</span> something overlaps.</li>
-        <li><b>3D preview</b>: drag to orbit, scroll or pinch to zoom. <b>Explode layers</b> pulls the plates apart. <b>Hardware</b> switches between socket screws and Chicago screws.</li>
-        <li><b>Spotlight</b> lights the keychain from above and casts its shadow on a floor 30–60 mm below; the letters show up on the floor in the bottom plate's colour.</li>
-      </ul>
-    </section>
-
     <section id="h-export">
-      <h3>Export</h3>
+      <h3>6 · Download</h3>
       <p><b>Download all (zip)</b> gives you, in millimetres:</p>
       <ul>
         <li><code>1-top-clear</code>, <code>2-middle-matrix</code>, <code>3-bottom-colour</code> as DXF and SVG</li>
