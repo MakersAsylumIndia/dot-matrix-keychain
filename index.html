@@ -106,6 +106,10 @@ section.card { background: var(--panel); border: 1px solid var(--line); border-r
 h2 { font: 400 19px/1.2 var(--font-display); color: var(--ink); margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 h2 .n { background: var(--brand-yellow); color: var(--brand-black); border-radius: 50%; width: 30px; height: 30px; flex: none;
         display: inline-grid; place-items: center; font: 400 16px/1 var(--font-display); }
+h2 .thumb { margin-left: auto; height: 46px; max-width: 46%; padding: 3px 5px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+h2 .thumb:hover, h2 .thumb:focus-visible { border-color: var(--accent); }
+h2 .thumb:empty { display: none; }
+h2 .thumb svg { width: auto !important; height: 100% !important; max-width: 100%; max-height: 100% !important; display: block; }
 h2 .opt { font: 13px var(--font-body); color: var(--muted); }
 .help-top h2::before { content: ""; width: 10px; height: 10px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 label { display: block; font-size: 13px; color: var(--muted); }
@@ -203,7 +207,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
 </header>
 <main>
     <section class="card" aria-labelledby="h-text">
-      <h2 id="h-text"><span class="n">1</span>Your text</h2>
+      <h2 id="h-text"><span class="n">1</span>Your text<button type="button" class="thumb" data-view="stack" title="Live preview (assembled). Click to jump to step 4." aria-label="Live preview, assembled. Go to step 4 Preview."></button></h2>
       <div>
         <div class="seglabel" id="font-label">Font</div>
         <div class="seg" role="group" aria-labelledby="font-label" id="font">
@@ -241,27 +245,8 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       </div>
     </section>
 
-    <section class="card" aria-labelledby="h-prev">
-      <h2 id="h-prev"><span class="n">2</span>Preview</h2>
-      <div class="stats">
-        <div class="stat"><b id="sSize">–</b><small>Plate size (mm)</small></div>
-        <div class="stat"><b id="sCut">–</b><small>Dots cut</small></div>
-        <div class="stat"><b id="sEng">–</b><small>Dots engraved</small></div>
-        <div class="stat"><b id="sPitch">–</b><small>Dot / pitch (mm)</small></div>
-      </div>
-      <div class="seg" role="group" aria-label="Which plate to preview" id="view">
-        <button type="button" data-v="stack" aria-pressed="true">Assembled</button>
-        <button type="button" data-v="top" aria-pressed="false">Top</button>
-        <button type="button" data-v="middle" aria-pressed="false">Middle</button>
-        <button type="button" data-v="bottom" aria-pressed="false">Bottom</button>
-      </div>
-      <div class="preview" id="preview" aria-label="Plate preview"></div>
-      <div class="legend" id="legend"></div>
-      <div class="notes" id="notes" aria-live="polite"></div>
-    </section>
-
     <section class="card" aria-labelledby="h-dots">
-      <h2 id="h-dots"><span class="n">3</span>Dots</h2>
+      <h2 id="h-dots"><span class="n">2</span>Dots<button type="button" class="thumb" data-view="stack" title="Live preview (assembled). Click to jump to step 4." aria-label="Live preview, assembled. Go to step 4 Preview."></button></h2>
       <div>
         <div class="seglabel" id="shape-label">Dot shape</div>
         <div class="seg" role="group" aria-labelledby="shape-label" id="shape">
@@ -285,7 +270,7 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     </section>
 
     <section class="card" aria-labelledby="h-plate">
-      <h2 id="h-plate"><span class="n">4</span>Plates and holes</h2>
+      <h2 id="h-plate"><span class="n">3</span>Plates and holes<button type="button" class="thumb" data-view="stack" title="Live preview (assembled). Click to jump to step 4." aria-label="Live preview, assembled. Go to step 4 Preview."></button></h2>
       <div>
         <div class="seglabel" id="ring-label">Keyring corner</div>
         <div class="seg" role="group" aria-labelledby="ring-label" id="ringCorner">
@@ -311,6 +296,25 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
         <label for="colBot">Bottom plate <span class="unit">translucent fluorescent</span><input id="colBot" type="color" value="#e6ff00"></label>
       </div>
       <p class="hint">Colours are for the preview only.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-prev">
+      <h2 id="h-prev"><span class="n">4</span>Preview</h2>
+      <div class="stats">
+        <div class="stat"><b id="sSize">–</b><small>Plate size (mm)</small></div>
+        <div class="stat"><b id="sCut">–</b><small>Dots cut</small></div>
+        <div class="stat"><b id="sEng">–</b><small>Dots engraved</small></div>
+        <div class="stat"><b id="sPitch">–</b><small>Dot / pitch (mm)</small></div>
+      </div>
+      <div class="seg" role="group" aria-label="Which plate to preview" id="view">
+        <button type="button" data-v="stack" aria-pressed="true">Assembled</button>
+        <button type="button" data-v="top" aria-pressed="false">Top</button>
+        <button type="button" data-v="middle" aria-pressed="false">Middle</button>
+        <button type="button" data-v="bottom" aria-pressed="false">Bottom</button>
+      </div>
+      <div class="preview" id="preview" aria-label="Plate preview"></div>
+      <div class="legend" id="legend"></div>
+      <div class="notes" id="notes" aria-live="polite"></div>
     </section>
 
     <section class="card" aria-labelledby="h-3d">
@@ -388,9 +392,9 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       <button type="button" data-go="h-quick">Quick start</button>
       <button type="button" data-go="h-build">The keychain</button>
       <button type="button" data-go="h-texthelp">1 Your text</button>
-      <button type="button" data-go="h-previews">2 · 5 Previews</button>
-      <button type="button" data-go="h-dotshelp">3 Dots</button>
-      <button type="button" data-go="h-plateshelp">4 Plates and holes</button>
+      <button type="button" data-go="h-dotshelp">2 Dots</button>
+      <button type="button" data-go="h-plateshelp">3 Plates and holes</button>
+      <button type="button" data-go="h-previews">4 · 5 Previews</button>
       <button type="button" data-go="h-export">6 Download</button>
       <button type="button" data-go="h-cut">Cut and assemble</button>
       <button type="button" data-go="h-fonted">Font editor</button>
@@ -402,8 +406,8 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       <h3>Quick start</h3>
       <ol>
         <li><b>1 Your text</b>: pick a font, <b>5×7 caps</b> (up to 10 characters, prints in capitals) or <b>7×9</b> (up to 8 characters, with lowercase), choose <b>single</b> or <b>double line</b> and type your text.</li>
-        <li><b>2 Preview</b>: check the plates. Fix anything shown in a yellow or red note.</li>
-        <li><b>3 Dots</b> and <b>4 Plates and holes</b>: change sizes only if you need to; the defaults are tested.</li>
+        <li><b>2 Dots</b> and <b>3 Plates and holes</b>: change sizes only if you need to; the defaults are tested. The small picture at the top right of steps 1–3 updates as you go.</li>
+        <li><b>4 Preview</b>: check the plates. Fix anything shown in a yellow or red note.</li>
         <li><b>5 Check it in 3D</b>, then <b>6 Download and cut</b>: press <b>Download all (zip)</b>. You get one DXF and one SVG per plate.</li>
         <li>Cut the three plates, flip the top one, stack them and screw them together.</li>
       </ol>
@@ -433,19 +437,8 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
       <p>Characters the font doesn't have show as <b>?</b> with a note. Curly quotes and dashes are swapped for plain ones automatically.</p>
     </section>
 
-    <section id="h-previews">
-      <h3>2 and 5 · Previews</h3>
-      <ul>
-        <li>The four tiles show plate size, cut dots, engraved dots and dot / pitch.</li>
-        <li><b>Assembled, Top, Middle, Bottom</b> switch the 2D view. Everything is shown as seen from the front.</li>
-        <li>Notes under the preview: <span class="chip ok">green</span> ready, <span class="chip warn">yellow</span> worth checking, <span class="chip bad">red</span> something overlaps.</li>
-        <li><b>3D preview</b>: drag to orbit, scroll or pinch to zoom. <b>Explode layers</b> pulls the plates apart. <b>Hardware</b> switches between socket screws and Chicago screws.</li>
-        <li><b>Spotlight</b> lights the keychain from above and casts its shadow on a floor 30–60 mm below; the letters show up on the floor in the bottom plate's colour.</li>
-      </ul>
-    </section>
-
     <section id="h-dotshelp">
-      <h3>3 · Dots</h3>
+      <h3>2 · Dots</h3>
       <ul>
         <li><b>Dot shape</b>: round or square.</li>
         <li><b>Pitch</b>: centre-to-centre distance between dots. This sets the size of everything.</li>
@@ -458,13 +451,25 @@ button[aria-pressed="true"].ghost { border-color: var(--ink); background: color-
     </section>
 
     <section id="h-plateshelp">
-      <h3>4 · Plates and holes</h3>
+      <h3>3 · Plates and holes</h3>
       <ul>
         <li>Every plate gets four corner holes. Screws go through <b>top-right</b> and <b>bottom-left</b> (3.2 mm by default).</li>
         <li><b>Keyring corner</b>: top-left or bottom-right. Both holes are cut; this just picks where the 3D ring goes.</li>
         <li><b>Logo zone</b>: extra space after the last character for the engraved symbol (default 16 mm). Set 0 to leave it out.</li>
         <li><b>Hole inset</b>, <b>corner radius</b> and <b>layer thickness</b> change the plates and the 3D view.</li>
         <li><b>Colours</b> only change the previews, not the files.</li>
+      </ul>
+    </section>
+
+    <section id="h-previews">
+      <h3>4 and 5 · Previews</h3>
+      <ul>
+        <li>The small pictures at the top right of steps 1, 2 and 3 are live: they show the assembled keychain with every change you have made so far. Click one to jump to step 4.</li>
+        <li>The four tiles show plate size, cut dots, engraved dots and dot / pitch.</li>
+        <li><b>Assembled, Top, Middle, Bottom</b> switch the 2D view. Everything is shown as seen from the front.</li>
+        <li>Notes under the preview: <span class="chip ok">green</span> ready, <span class="chip warn">yellow</span> worth checking, <span class="chip bad">red</span> something overlaps.</li>
+        <li><b>3D preview</b>: drag to orbit, scroll or pinch to zoom. <b>Explode layers</b> pulls the plates apart. <b>Hardware</b> switches between socket screws and Chicago screws.</li>
+        <li><b>Spotlight</b> lights the keychain from above and casts its shadow on a floor 30–60 mm below; the letters show up on the floor in the bottom plate's colour.</li>
       </ul>
     </section>
 
@@ -1025,9 +1030,11 @@ function render() {
     $("preview").innerHTML = `<p class="hint" style="text-align:center;margin:24px 0">Type some text to see the plate.</p>`;
     ["sSize", "sCut", "sEng", "sPitch"].forEach(id => $(id).textContent = "–");
     $("legend").innerHTML = "";
+    document.querySelectorAll("h2 .thumb").forEach(t => t.innerHTML = "");
   } else {
     $("preview").innerHTML = previewSVG(g, state.view);
     $("legend").innerHTML = legendHTML(state.view);
+    document.querySelectorAll("h2 .thumb").forEach(t => t.innerHTML = previewSVG(g, t.dataset.view));
     $("sSize").textContent = `${g.bbox.w.toFixed(1)} × ${g.bbox.h.toFixed(1)}`;
     $("sCut").textContent = g.cut.length;
     $("sEng").textContent = g.eng.length;
@@ -1104,6 +1111,11 @@ async function save(filename, data) {
   }
 }
 const NAMES = { top: "1-top-clear", middle: "2-middle-matrix", bottom: "3-bottom-colour" };
+document.querySelectorAll("h2 .thumb").forEach(t => t.addEventListener("click", () => {
+  const v = t.dataset.view, b = document.querySelector(`#view button[data-v="${v}"]`);
+  if (b && b.getAttribute("aria-pressed") !== "true") b.click();
+  $("h-prev").closest("section").scrollIntoView({ behavior: "smooth", block: "start" });
+}));
 $("dlZip").addEventListener("click", () => {
   if (!current) return;
   const n = baseName(), files = [];
